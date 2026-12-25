@@ -1,0 +1,8 @@
+name: dbt_velib
+version: "1.0"
+profile: dbt_velib
+model-paths: ["models"]
+
+models:
+  dbt_velib:
+    +materialized: table

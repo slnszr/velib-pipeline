@@ -1,3 +1,6 @@
 venv/
 __pycache__/
 .DS_Store
+dbt_velib/target/
+dbt_velib/logs/
+dbt_velib/.user.yml

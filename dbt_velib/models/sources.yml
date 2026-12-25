@@ -1,0 +1,8 @@
+version: 2
+
+sources:
+  - name: brut
+    schema: public
+    tables:
+      - name: stations_brut
+      - name: stations_info_brut

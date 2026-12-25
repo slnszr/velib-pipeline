@@ -1,0 +1,12 @@
+dbt_velib:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      port: 5432
+      user: velib
+      password: velib
+      dbname: velib
+      schema: entrepot
+      threads: 2

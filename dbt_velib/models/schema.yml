@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: dim_station
+    columns:
+      - name: station_id
+        data_tests: [unique, not_null]
+      - name: nom
+        data_tests: [not_null]
+
+  - name: dim_temps
+    columns:
+      - name: temps_id
+        data_tests: [unique, not_null]
+
+  - name: fait_disponibilite
+    columns:
+      - name: station_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_station')
+                field: station_id
+      - name: temps_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_temps')
+                field: temps_id
+      - name: velos_total
+        data_tests: [not_null]
