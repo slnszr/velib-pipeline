@@ -25,6 +25,9 @@ def creer_table(cur):
         )
     """)
 
+    # Cette colonne a été ajoutée après les premières collectes
+    cur.execute("ALTER TABLE stations_brut ADD COLUMN IF NOT EXISTS en_service BOOLEAN")
+
 
 # Cette fonction prépare une ligne pour chaque station
 def preparer(stations):
@@ -36,14 +39,21 @@ def preparer(stations):
         for t in s["num_bikes_available_types"]:
             types.update(t)
 
-        lignes.append((s["station_id"], types.get("mechanical", 0), types.get("ebike", 0), s["num_docks_available"], maintenant))
+        # Une station est en service si elle est installée et si on peut louer un vélo
+        en_service = s["is_installed"] == 1 and s["is_renting"] == 1
+
+        lignes.append((s["station_id"], types.get("mechanical", 0), types.get("ebike", 0), s["num_docks_available"], maintenant, en_service))
 
     return lignes
 
 
 # Cette fonction enregistre les lignes dans la table
 def enregistrer(cur, lignes):
-    execute_values(cur, "INSERT INTO stations_brut VALUES %s", lignes)
+    execute_values(cur, """
+        INSERT INTO stations_brut
+            (station_id, velos_mecaniques, velos_electriques, places_libres, collecte_le, en_service)
+        VALUES %s
+    """, lignes)
 
 
 if __name__ == "__main__":

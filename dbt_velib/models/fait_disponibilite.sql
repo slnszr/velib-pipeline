@@ -5,5 +5,6 @@ SELECT
     velos_mecaniques,
     velos_electriques,
     velos_mecaniques + velos_electriques AS velos_total,
-    places_libres
+    places_libres,
+    en_service
 FROM {{ source('brut', 'stations_brut') }}

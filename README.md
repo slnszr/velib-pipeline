@@ -20,7 +20,7 @@ flowchart LR
 
 | Table | Contenu |
 |---|---|
-| `fait_disponibilite` | vélos et places libres, par station et par collecte |
+| `fait_disponibilite` | vélos, places libres et état de service, par station et par collecte |
 | `dim_station` | nom, position et capacité de la station |
 | `dim_temps` | jour, heure et week-end (heure de Paris) |
 
