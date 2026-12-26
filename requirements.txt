@@ -2,3 +2,4 @@ requests
 psycopg2-binary
 dbt-core==1.10.23
 dbt-postgres==1.9.1
+streamlit==1.50.0
