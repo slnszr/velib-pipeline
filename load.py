@@ -1,3 +1,4 @@
+import os
 from datetime import datetime, timezone
 
 import psycopg2
@@ -8,7 +9,7 @@ from extract import get_stations
 
 # Cette fonction ouvre la connexion avec PostgreSQL
 def connexion():
-    return psycopg2.connect(host="localhost", port=5432, dbname="velib", user="velib", password="velib")
+    return psycopg2.connect(host=os.getenv("DB_HOST", "localhost"), port=5432, dbname="velib", user="velib", password="velib")
 
 
 # Cette fonction crée la table si elle n'existe pas encore

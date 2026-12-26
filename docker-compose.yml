@@ -9,6 +9,34 @@ services:
       - "5432:5432"
     volumes:
       - velib_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U velib"]
+      interval: 5s
+      retries: 10
+
+  airflow:
+    image: apache/airflow:3.4.1-python3.12
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      PIP_USER: "false"
+      DBT_TARGET_PATH: /tmp/dbt_target
+      DBT_LOG_PATH: /tmp/dbt_logs
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      AIRFLOW__CORE__PARALLELISM: "2"
+      AIRFLOW__API__WORKERS: "1"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags:ro
+      - .:/opt/airflow/projet:ro
+    command: >
+      bash -c "test -x ~/venv_projet/bin/dbt
+      || (python -m venv ~/venv_projet && ~/venv_projet/bin/pip install -r /opt/airflow/projet/requirements.txt);
+      exec airflow standalone"
 
 volumes:
   velib_data:
