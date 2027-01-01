@@ -13,7 +13,7 @@ concurrency: collecte
 jobs:
   collecte:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v7
 
@@ -32,14 +32,21 @@ jobs:
             git worktree add --orphan -b donnees ../donnees
           fi
 
-      - name: Collecter les stations
-        run: python collecte_csv.py ../donnees
-
-      - name: Enregistrer le fichier
+      # GitHub lance ce travail seulement 3 ou 4 fois par jour,
+      # donc chaque lancement fait 6 collectes, une par heure
+      - name: Collecter les stations chaque heure
         run: |
-          cd ../donnees
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .
-          git commit -m "Collecte du $(date -u '+%Y-%m-%d %H:%M') UTC"
-          git push origin donnees
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          for i in 1 2 3 4 5 6; do
+            if python collecte_csv.py ../donnees; then
+              git -C ../donnees add .
+              git -C ../donnees commit -m "Collecte du $(date -u '+%Y-%m-%d %H:%M') UTC"
+              git -C ../donnees push origin donnees || echo "Envoi raté, on réessaie à la prochaine collecte"
+            else
+              echo "Collecte ratée, on continue"
+            fi
+
+            if [ "$i" -lt 6 ]; then sleep 3600; fi
+          done
